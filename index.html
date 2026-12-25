@@ -25,7 +25,7 @@ header p{margin:8px 0 0;max-width:62ch;color:#ffe3ea}
 </style>
 <header><div class="w"><h1>Bot scenario book</h1>
 <p>162 pictures, one opening situation each. Every scenario is told from the character's side and stops at the moment {{user}} has to answer. Names and ages are suggestions.</p></div>
-<div class="cast" aria-hidden="true"><img src="pics/005.webp" alt=""><img src="pics/030.webp" alt=""><img src="pics/092.webp" alt=""><img src="pics/015.webp" alt=""><img src="pics/130.webp" alt=""><img src="pics/020.webp" alt=""><img src="pics/053.webp" alt=""><img src="pics/083.webp" alt=""><img src="pics/114.webp" alt=""><img src="pics/094.webp" alt=""></div></header>
+<div class="cast" aria-hidden="true"><img src="005.webp" alt=""><img src="030.webp" alt=""><img src="092.webp" alt=""><img src="015.webp" alt=""><img src="130.webp" alt=""><img src="020.webp" alt=""><img src="053.webp" alt=""><img src="083.webp" alt=""><img src="114.webp" alt=""><img src="094.webp" alt=""></div></header>
 <style>
 #bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
 #bar .w{padding-block:10px;display:grid;gap:8px}
@@ -77,7 +77,7 @@ const show=()=>{
 };
 const card=d=>{
   const el=E('article');el.id='s'+d.n;
-  const im=E('img');im.loading='lazy';im.width=520;im.height=780;im.src=`pics/${String(d.n).padStart(3,'0')}.webp`;im.alt=`Picture ${d.n}: ${d.name}`;
+  const im=E('img');im.loading='lazy';im.width=520;im.height=780;im.src=`${String(d.n).padStart(3,'0')}.webp`;im.alt=`Picture ${d.n}: ${d.name}`;
   const b=E('div'),act=E('div','do'),c=E('button','act','Copy'),s=E('button','act');
   const mark=()=>{const on=saved.has(d.n);s.setAttribute('aria-pressed',on);s.textContent=on?'Saved':'Save'};
   const num=/^\d+$/.test(d.age)?`, ${d.age}`:` (${d.age})`;
