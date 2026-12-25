@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bot scenario book</title>
+<meta name="claude:search" content="A browsable gallery of 162 roleplay chatbot scenarios, each beside its character picture. Search by name, plot or file name, filter by tone and setting, save favourites and copy any scenario. Maroon tavern-style page with a strip of characters along the top. Also a bot idea catalogue or character prompt list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0a11);--ink:light-dark(#260d16,#f8e9ee);--soft:light-dark(#6d4a56,#cfaab7);--line:light-dark(#e6d3da,#46202e);--wine:#7a1030;--gold:#ffc933;--pic:light-dark(#f3e6ea,#2b121b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans","Gill Sans",Calibri,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch","Old English Text MT",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;min-height:44px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--wine);color:#fff}
+header .w{padding-block:26px 20px}
+h1{font-size:clamp(40px,6vw,60px)}
+header p{margin:8px 0 0;max-width:62ch;color:#ffe3ea}
+.cast{display:flex;height:clamp(170px,25vw,290px);overflow:hidden}
+.cast img{flex:1 0 118px;width:0;height:100%;object-fit:cover;object-position:50% 12%}
+</style>
+<header><div class="w"><h1>Bot scenario book</h1>
+<p>162 pictures, one opening situation each. Every scenario is told from the character's side and stops at the moment {{user}} has to answer. Names and ages are suggestions.</p></div>
+<div class="cast" aria-hidden="true"><img src="pics/005.webp" alt=""><img src="pics/030.webp" alt=""><img src="pics/092.webp" alt=""><img src="pics/015.webp" alt=""><img src="pics/130.webp" alt=""><img src="pics/020.webp" alt=""><img src="pics/053.webp" alt=""><img src="pics/083.webp" alt=""><img src="pics/114.webp" alt=""><img src="pics/094.webp" alt=""></div></header>
+<style>
+#bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+#bar .w{padding-block:10px;display:grid;gap:8px}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1}
+input,select{background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:0 12px}
+.scroll{overflow-x:auto;padding:3px}
+.scroll button{flex:none}
+.chip,.act{background:none;border:1px solid var(--soft);border-radius:6px;padding:0 13px}
+.chip[aria-pressed=true],.act[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#260d16;font-weight:700}
+#count{margin:18px 0 0;color:var(--soft)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),1fr));gap:34px 36px;padding-block:14px 70px}
+article{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:18px;align-items:start;scroll-margin-top:150px}
+article>img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;background:var(--pic);border-radius:4px;display:block}
+h2{font-size:30px}
+article p{margin:0}
+.who{font-weight:700;margin-top:5px!important}
+.tags{color:var(--soft);margin-bottom:9px!important}
+.file{font-size:13px;color:var(--soft);overflow-wrap:anywhere;margin-top:9px!important}
+.do{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+@media(max-width:560px){article{grid-template-columns:1fr}article>img{aspect-ratio:4/5;object-position:50% 10%}#bar{position:static}article{scroll-margin-top:12px}}
+</style>
+<div id="bar"><div class="w">
+<div class="row"><input id="q" type="search" placeholder="Search name, plot, number or file" aria-label="Search scenarios"><select id="set" aria-label="Setting"></select></div>
+<div class="row scroll" id="chips"></div></div></div>
+<main class="w"><p id="count" role="status">Loading scenarios…</p><div id="list"></div></main>
+<script>
+{
+const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const tones=['Comedy','Fluff','Slow burn','Slice of life','Angst','Suspense','Spicy','Dead dove'];
+const sets=['Modern','Fantasy','Sci-fi','Supernatural','Superhero','Period'];
+let saved=new Set(),tone='',only=false,cards=[];
+try{saved=new Set(JSON.parse(localStorage.getItem('saved')||'[]'))}catch(e){}
+const keep=()=>{try{localStorage.setItem('saved',JSON.stringify([...saved]))}catch(e){}};
+$('set').append(new Option('All settings',''),...sets.map(s=>new Option(s,s)));
+const chip=(label,on)=>{const b=E('button','chip',label);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=on;$('chips').append(b);return b};
+const tb=tones.map(t=>chip(t,()=>{tone=tone===t?'':t;show()}));
+const sb=chip('Saved',()=>{only=!only;show()});
+chip('Surprise me',()=>{const v=cards.filter(c=>!c.el.hidden);if(v.length)v[Math.floor(Math.random()*v.length)].el.scrollIntoView({block:'start'})}).removeAttribute('aria-pressed');
+const show=()=>{
+  const q=$('q').value.trim().toLowerCase(),s=$('set').value;let n=0;
+  for(const {d,el,hay} of cards){
+    const ok=(!q||(/^\d+$/.test(q)&&q.length<4?String(d.n)===q:hay.includes(q)))&&(!s||d.setting===s)&&(!tone||d.tones.includes(tone))&&(!only||saved.has(d.n));
+    el.hidden=!ok;el.style.display=ok?'':'none';n+=ok;
+  }
+  tb.forEach((b,i)=>b.setAttribute('aria-pressed',tones[i]===tone));
+  sb.setAttribute('aria-pressed',only);sb.textContent=saved.size?`Saved (${saved.size})`:'Saved';
+  $('count').textContent=n?`${n} of ${cards.length} scenarios`:only&&!saved.size?'Nothing saved yet. Press Save on any scenario to keep it here.':'No scenario matches. Clear the search or pick another filter.';
+};
+const card=d=>{
+  const el=E('article');el.id='s'+d.n;
+  const im=E('img');im.loading='lazy';im.width=520;im.height=780;im.src=`pics/${String(d.n).padStart(3,'0')}.webp`;im.alt=`Picture ${d.n}: ${d.name}`;
+  const b=E('div'),act=E('div','do'),c=E('button','act','Copy'),s=E('button','act');
+  const mark=()=>{const on=saved.has(d.n);s.setAttribute('aria-pressed',on);s.textContent=on?'Saved':'Save'};
+  const num=/^\d+$/.test(d.age)?`, ${d.age}`:` (${d.age})`;
+  c.type=s.type='button';mark();
+  c.onclick=async()=>{try{await navigator.clipboard.writeText(`${d.title}\n${d.name}${num}\n${[d.setting,...d.tones,d.pair].filter(Boolean).join(', ')}\n\n${d.text}`);c.textContent='Copied'}catch(e){c.textContent='Select the text to copy'}setTimeout(()=>c.textContent='Copy',1600)};
+  s.onclick=()=>{saved.has(d.n)?saved.delete(d.n):saved.add(d.n);keep();mark();show()};
+  act.append(c,s);
+  b.append(E('h2','',`${d.n}. ${d.title}`),E('p','who',d.name+num),E('p','tags',[d.setting,...d.tones,d.pair].filter(Boolean).join(', ')),E('p','',d.text),act,E('p','file',d.file));
+  el.append(im,b);return {d,el,hay:[d.name,d.title,d.text,d.file,d.pair,d.setting,...d.tones].join(' ').toLowerCase()};
+};
+$('q').oninput=$('set').onchange=show;
+fetch('scenarios.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{cards=a.map(card);$('list').append(...cards.map(c=>c.el));show()}).catch(()=>{$('count').textContent='The scenarios did not load. Reload the page to try again.'});
+}
+</script>
+</body></html>
